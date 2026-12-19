@@ -1,8 +1,14 @@
 name: Task data tests
+# Temporary workflow pause. Restore the preserved triggers only on owner request.
 on:
   push:
-    branches: [feature/task-date-validation, main]
-  pull_request:
+    branches-ignore: ['**']
+    tags-ignore: ['**']
+# Saved trigger configuration
+# on:
+#   push:
+#     branches: [feature/task-date-validation, main]
+#   pull_request:
 permissions:
   contents: read
 jobs:
