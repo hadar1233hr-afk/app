@@ -1,0 +1,20 @@
+name: Publish signed MyHub 0.1.0
+on:
+  push:
+    branches: [publish/myhub-0.1.0]
+    paths: [MyHub-0.1.0.apk]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify signed APK and publish preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/git/blobs/acef53546d15580563ee23175533f6faa451fd4e" --jq .content | base64 -d > MyHub-0.1.0.apk
+          echo 'b05ed49135351675edbd74cb3d152c435592a2e9407f23e43c9c6629c921440d  MyHub-0.1.0.apk' | sha256sum --check
+          gh release create myhub-v0.1.0 MyHub-0.1.0.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "MyHub 0.1.0" --notes "גרסת ניסיון ראשונה לאנדרואיד 8 ומעלה. שמונה תחומי ניהול אופליין, מצב בהיר כברירת מחדל ומצב כהה לבחירה. חתימת בדיקה. התקנה וצלצולים טרם נבדקו במכשיר פיזי. מומלץ להשתמש בנתוני ניסיון."
