@@ -1,0 +1,21 @@
+name: Publish signed MyHub 0.1.6
+on:
+  push:
+    branches: [publish/myhub-0.1.6]
+    paths: [MyHub-0.1.6.apk]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify package and publish MyHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/git/blobs/de7747daed0935768416a72368cfd6968186dc51" --jq .content | base64 -d > MyHub-0.1.6.apk
+          echo 'bf720b711802e87985f773200bd0ef36012c2027382170e1d869e4024ea1c04c  MyHub-0.1.6.apk' | sha256sum --check
+          unzip -tq MyHub-0.1.6.apk
+          gh release create myhub-v0.1.6 MyHub-0.1.6.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "MyHub 0.1.6" --notes "גרסת בדיקה לאנדרואיד 8 ומעלה. קטלוג של 75 מכשירים וגרסאות, תמונות אופליין ושתי תוכניות בשורה. המהדורה הציבורית כוללת 49 מסלולים. מומלץ לגבות לפני העדכון. ההתקנה במכשיר פיזי טרם אומתה. SHA-256: bf720b711802e87985f773200bd0ef36012c2027382170e1d869e4024ea1c04c"
