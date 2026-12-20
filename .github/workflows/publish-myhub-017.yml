@@ -1,0 +1,21 @@
+name: Publish signed MyHub 0.1.7
+on:
+  push:
+    branches: [publish/myhub-0.1.7]
+    paths: [MyHub-0.1.7.apk]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify package and publish MyHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/git/blobs/98f0642988860993d7b08d67cff331f0c99fd9c2" --jq .content | base64 -d > MyHub-0.1.7.apk
+          echo '7d5fe544e9c546e1524dbaee2e76fa622d2fcad1e188b90bdb3d6357ec7f384b  MyHub-0.1.7.apk' | sha256sum --check
+          unzip -tq MyHub-0.1.7.apk
+          gh release create myhub-v0.1.7 MyHub-0.1.7.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "MyHub 0.1.7" --notes "גרסת בדיקה לאנדרואיד 8 ומעלה. קטלוג של 77 מכשירים וגרסאות כולל iTOP P100 ו־ATLAS T9, מפרטים מפורטים והשוואת מחירים אופליין ליום 20.12.2026. מחירים לגרסאות דומות מסומנים בנפרד. המהדורה הציבורית כוללת 49 מסלולים. מומלץ לגבות לפני העדכון. ההתקנה במכשיר פיזי טרם אומתה. SHA-256: 7d5fe544e9c546e1524dbaee2e76fa622d2fcad1e188b90bdb3d6357ec7f384b"
