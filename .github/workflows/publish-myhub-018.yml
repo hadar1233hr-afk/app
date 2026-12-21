@@ -1,0 +1,20 @@
+name: Publish signed MyHub 0.1.8
+on:
+  push:
+    branches: [publish/myhub-0.1.8]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify and attach signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/git/blobs/589febb43092519d24c400330ef30f37f6d6315b" --jq .content | base64 -d > MyHub-0.1.8.apk
+          echo '49120a89148f69e49d8b8b47ed0d2859b3a5e365a546250bf79b4d5cd3b4882f  MyHub-0.1.8.apk' | sha256sum --check
+          unzip -tq MyHub-0.1.8.apk
+          gh release create myhub-v0.1.8 MyHub-0.1.8.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "MyHub 0.1.8" --notes "גרסת בדיקה לאנדרואיד 8 ומעלה. מסך בית קומפקטי, נעילה אופציונלית, יומן תיוג, לימודים ואירועים, שיתוף גיבוי ו־77 דגמים. 49 מסלולים. לפני עדכון יש לייצא גיבוי ולשמור קבצים מצורפים בנפרד. טרם נבדק על מכשיר פיזי."
