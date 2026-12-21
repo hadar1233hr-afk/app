@@ -1,0 +1,20 @@
+name: Publish signed MyHub 1.0.1
+on:
+  push:
+    branches: [publish/myhub-1.0.1]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify and attach signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/git/blobs/59cb0f7b8541932c9f3ef92eac0b396ec5b8d509" --jq .content | base64 -d > MyHub-1.0.1.apk
+          echo 'd26e2ee190b9002dad09a485b6f870ff4d991a17da96c87cea2f7bef8d92aa44  MyHub-1.0.1.apk' | sha256sum --check
+          unzip -tq MyHub-1.0.1.apk
+          gh release create myhub-v1.0.1 MyHub-1.0.1.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "MyHub 1.0.1" --notes "תיקון למסך הבית הקומפקטי ולתצוגות המקדימות של ערכות הנושא. גרסת בדיקה לאנדרואיד 8 ומעלה. מומלץ לגבות לפני עדכון."
