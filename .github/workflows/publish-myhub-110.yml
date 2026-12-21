@@ -1,0 +1,20 @@
+name: Publish signed MyHub 1.1.0
+on:
+  push:
+    branches: [publish/myhub-1.1.0]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify and attach signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/git/blobs/317617fc8c68843c36107df98f98b829e3489194" --jq .content | base64 -d > MyHub-1.1.0.apk
+          echo 'd94d79180d25c2d8c2ec74968afcac5aabbcef64098b62b0100917977217f23e  MyHub-1.1.0.apk' | sha256sum --check
+          unzip -tq MyHub-1.1.0.apk
+          gh release create myhub-v1.1.0 MyHub-1.1.0.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "MyHub 1.1.0" --notes "גרסת בדיקה. הכניסה לאפליקציה חופשית גם בעדכון. הנעילה מיועדת למידע מוגן בלבד. מסך בית מדורג, הגדרות עם חיפוש וגיבוי, עיצוב חדש לסלולר. מומלץ לגבות לפני עדכון."
