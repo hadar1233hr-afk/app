@@ -1,0 +1,20 @@
+name: Publish signed MyHub 1.0.0
+on:
+  push:
+    branches: [publish/myhub-1.0.0]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify and attach signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/git/blobs/e8a9b61173d26932317292beb2447391442e8240" --jq .content | base64 -d > MyHub-1.0.0.apk
+          echo '70537362fafbd4ae3a4f4af47c8d7ccc3c63292025ef458ff7329393be50a810  MyHub-1.0.0.apk' | sha256sum --check
+          unzip -tq MyHub-1.0.0.apk
+          gh release create myhub-v1.0.0 MyHub-1.0.0.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "MyHub 1.0.0" --notes "גרסת בדיקה לאנדרואיד 8 ומעלה. מחשבון הטבות ומכירה מהמלאי, מחירון מספרה, יומן תיוג, לימודים, גופנים וגיבוי לתיקייה שנבחרה. לפני עדכון יש לייצא גיבוי ולשמור קבצים מצורפים בנפרד. טרם נבדק על מכשיר פיזי."
