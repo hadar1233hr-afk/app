@@ -15,7 +15,7 @@ def candidates():
    params=dict(action='query',format='json',prop='imageinfo',iiprop='url|extmetadata|size|mime',iiextmetadatafilter='Artist|LicenseShortName|LicenseUrl|Attribution|Restrictions|Credit')
    if term[0].isupper():
     if offset:break
-    params.update(generator='categorymembers',gcmtitle='Category:'+term,gcmtype='file',gcmlimit=50)
+    params.update(generator='categorymembers',gcmtitle='Category:'+term,gcmtype='file',gcmlimit=100)
    else:params.update(generator='search',gsrsearch=term+' filetype:bitmap',gsrnamespace=6,gsrlimit=40,gsroffset=offset)
    try:
     time.sleep(0.6)
@@ -32,11 +32,11 @@ def candidates():
 def clean(x):return ' '.join(html.unescape(re.sub('<[^>]+>',' ',x)).split())
 counts={}
 for p in candidates():
- if counts.get(p["term"],0)>=14:continue
+ if counts.get(p["term"],0)>=21:continue
  try:
   title=p['title'][5:]
   if re.search(r'kiss|embrac|hugging|bedroom|beach|swim|intimate|pride|gay|lesbian|festival|church|religio|christ|muslim|temple|cross |statue|sculpture|monument|teen|kids|young|school|empty|naturism|unsplash|nud|naturist|bikini|swimsuit|topless|sexy|girl|portrait|child|model|fashion|woman|women|boy|baby|war\b|dead|soldier|military|army|navy|landing|erotic|advert|protest|painting|postcard|engraving|archive|map of|scan|book|drawing|publi[c]? domain|illustration|\\.pdf',title,re.I):continue
-  if not re.search(r'couple|paar|pareja|coppia|casal|spouses',title+' '+p.get('category',''),re.I):continue
+  if not re.search(r'couple|paar|pareja|coppia|casal|spouses|stroll',title,re.I) or re.search(r'miniskirt|scultura|escultura|female|floor|relaxes on the ground|in bed|on a bed|lying|lingerie',title,re.I):continue
   info=p['imageinfo'][0]
   if info['mime']!='image/jpeg' or not (160000<info['size']<19000000 and 850<=info['width']<=10000 and 0.65<info['width']/info['height']<3):continue
   md={k:clean(v['value']) for k,v in info['extmetadata'].items()}
@@ -70,7 +70,7 @@ for p in candidates():
   items.append(dict(src=name,thumb=thumb,credit=credit))
   counts[p['term']]=counts.get(p['term'],0)+1
   print('PHOTO',idx,size,p['pageid'],title)
-  if size>=28200000 or idx>=64:break
+  if size>=26800000 or idx>=64:break
  except Exception as e:print('skip',str(e)[:120])
 print('TOTAL',len(items),size)
 assert len(items)>=12 and size<29600000
