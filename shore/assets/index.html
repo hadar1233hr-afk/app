@@ -1,0 +1,32 @@
+<!doctype html><html lang="he" dir="rtl"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; media-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline' file:">
+<style>
+body{background:#f7f4ec;color:#103d46;font:16px sans-serif;margin:20px}h1{margin:12px 0 6px}header{margin:32px 0 20px}button{font:inherit;border:0;border-radius:25px;padding:12px 17px;background:#dfe9e5;color:inherit}button.active{background:#086864;color:white}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px;margin-top:20px}main button{padding:0;overflow:hidden;position:relative;border-radius:16px}main img{width:100%;height:165px;object-fit:cover;display:block}b{position:absolute;bottom:8px;right:8px;background:#082832cc;color:white;border-radius:12px;padding:5px 10px}section{position:fixed;top:0;left:0;bottom:0;right:0;background:#081d24;color:white;display:flex;flex-direction:column;justify-content:space-between}section[hidden]{display:none}nav{display:flex;align-items:center;justify-content:space-around;padding:10px}nav button{background:#22444d}article{min-height:0;flex:1}article>*{width:100%;height:100%;object-fit:contain}
+main img{object-fit:cover}#info{position:absolute;bottom:70px;left:10px;right:10px;border-radius:18px;padding:18px;background:#16333bf5;max-height:55vh;overflow:auto;font:14px/1.55 sans-serif;overflow-wrap:anywhere;white-space:pre-wrap}#star{font-size:22px;color:#ffda89}button{min-width:44px}nav button{padding:10px 12px}</style>
+<header>SHORE &nbsp; / &nbsp; אוסף מקומי<h1>גלריית החוף</h1><span id="total"></span></header>
+<div><button class="active">הכול</button> <button>מועדפים</button></div>
+<main></main><section hidden><nav><button id="exitBtn">סגירה</button><span id="positionText"></span><button id="star">♡</button></nav><article></article><nav><button id="prevBtn">הקודם</button><button id="credit">מקור ורישיון</button><button id="nextBtn">הבא</button></nav><aside dir="ltr" id="info" hidden></aside></section>
+<script src="items.js"></script><script>
+const grid=document.querySelector('main'),viewer=document.querySelector('section'),stage=document.querySelector('article'),buttons=[...document.querySelectorAll('div button')];
+const fav=new Set(JSON.parse(localStorage.getItem("fav")||"[]"));
+let list,i,filter=0,start;
+function show(n){
+ i=(n+list.length)%list.length;
+ const item=list[i],media=new Image();
+ media.src=item.src;stage.innerHTML='';stage.appendChild(media);viewer.hidden=false;
+ info.hidden=true;info.textContent=item.credit;star.textContent=fav.has(item.src)?'♥':'♡';
+ positionText.textContent=(i+1)+' מתוך '+list.length;
+}
+function render(k){
+ filter=k;list=items.filter(x=>!k||fav.has(x.src));grid.innerHTML='';
+ buttons.forEach((b,j)=>b.classList.toggle('active',j===k));
+ total.textContent=list.length?list.length+' תמונות':'לחצו על הלב בזמן הצפייה כדי לשמור תמונה';
+ list.forEach((x,j)=>{const b=document.createElement('button'),img=new Image();img.loading='lazy';img.src=x.thumb;img.alt='תמונה '+(j+1);b.appendChild(img);if(fav.has(x.src))b.insertAdjacentHTML('beforeend','<b>♥</b>');b.onclick=()=>show(j);grid.appendChild(b)})
+}
+star.onclick=()=>{const key=list[i].src;if(fav.has(key))fav.delete(key);else fav.add(key);star.textContent=fav.has(key)?'♥':'♡';localStorage.setItem('fav',JSON.stringify([...fav]))};
+star.setAttribute('aria-label','שמירה במועדפים');
+credit.onclick=()=>info.hidden=!info.hidden;
+buttons.forEach((b,j)=>b.onclick=()=>render(j));prevBtn.onclick=()=>show(i-1);nextBtn.onclick=()=>show(i+1);exitBtn.onclick=()=>{stage.innerHTML='';viewer.hidden=true;render(filter)};
+stage.ontouchstart=e=>start=e.touches.length==1?e.touches[0].clientX:null;
+stage.ontouchend=e=>{if(start==null||e.touches.length)return;let dx=e.changedTouches[0].clientX-start;if(Math.abs(dx)>65)show(i+(dx>0?1:-1))};
+render(0)
+</script></html>
