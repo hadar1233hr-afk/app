@@ -1,0 +1,41 @@
+name: Shore offline APK
+on:
+  push:
+    branches: [shore-offline-1-0]
+    paths: ['.github/workflows/shore.yml', 'shore/release.sh']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check availability of open imagery
+        run: |
+          curl --fail --max-time 25 -A "ShoreGallery/1.0 (https://github.com/hadar1233hr-afk/app)" 'https://commons.wikimedia.org/w/api.php?action=query&format=json&list=search&srnamespace=6&srsearch=beach%20people&srlimit=1'
+      - name: Assemble and verify
+        if: hashFiles('shore/release.sh') != ''
+        run: cd shore && bash release.sh
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('shore/Shore-1.0.apk') != ''
+        with:
+          name: shore
+          path: |
+            shore/Shore-1.0.apk
+            shore/credits.txt
+  publish:
+    needs: build
+    if: contains(github.event.head_commit.message, '[shore-release]')
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: shore
+      - run: gh release create shore-offline-v1.0 Shore-1.0.apk credits.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false --title "Shore 1.0 · גלריית החוף" --notes "גלריית תמונות אופליין לאנדרואיד 7 ומעלה. המקורות והרישיונות בקובץ המצורף ובאפליקציה."
+        env:
+          GH_TOKEN: ${{ github.token }}
