@@ -1,0 +1,32 @@
+name: Publish Coast 1.0
+on:
+  push:
+    branches: [coast-offline-1-0]
+    paths: ['.github/workflows/coast-publish.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify exact files and publish Coast
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          apk=Coast-1.0.apk
+          archive=CoupleBeach35-previews.zip
+          fetch_parts() {
+            for id in "$@"; do
+              gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/git/blobs/$id"
+            done
+          }
+          fetch_parts ebb5a300d239d33f6c88a51b66389e9a761d551f 2102773491e106487ad9f4479b5bce987d3ee5c3 c5515955800e08e009c3e24ad8ab54c058bd582f b78badd2ee33818242032b8b3d673839aab1a0c3 9cc601499e8034b0f4717ddca6e7a6f8f5eefa89 66d6c57de1a0d8f6e61748e729531380e92b4b0b a22a0e64f08381f81b46d27c13b03df15d4fed03 5bd48fc652bb7b0dc1b6a1d6f0b443548cdc498d 7a12120c1fa17efcd5840c674ff485731fa955f7 eb862b7f42fc3c06fe77c287dce47cbf7d7558ea c6c599a2cf252e2d8bce74d43fda97760e264dc0 > "$apk"
+          fetch_parts e8a553232343121b9921444352818950e9678a97 defe5e932be5e1ded162cca92942d9c69e6ef1fc 68487909495e5a522ecb077105e211c6f240f65b a08eade7d849a8f2d50bc2408b88baf9cd2fa34a b18bcaca27488f94940bd15ed91646bf8dcfb808 11592c0ad7eefc2fe73359874295da5c6bd50db5 53eb6c4029247d1f1c579250e6410963914b7997 da801fad7a175171f6852f880566a81405e04713 c906dcdb6877f37c9ba5042026b2333ba519ce26 c014a09dbc02c4091b80618f60e9901de59f0b64 > "$archive"
+          echo "1407e251785e4ce56d8c4e86978d8cf57f313202f64ba72b0a06903f753a1b04  $apk" | sha256sum -c
+          echo "f7450551e809dda692ad73a4f600a656526c0fb363290937ea9bcdf8759bd8be  $archive" | sha256sum -c
+          sdk=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$sdk/apksigner" verify --verbose "$apk"
+          unzip -tq "$archive"
+          gh release create coast-offline-v1.0 "$apk" "$archive" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false --title "Coast 1.0 · יחד על החוף" --notes "גלריית אופליין לאנדרואיד 7 ומעלה עם 35 תצוגות מקדימות מ־Adobe Stock. קובץ ZIP נפרד מכיל את אותן התמונות."
+          gh release view coast-offline-v1.0 --repo "$GITHUB_REPOSITORY" --json url,assets,isDraft
