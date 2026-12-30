@@ -1,0 +1,29 @@
+name: Release Together
+on:
+  push:
+    branches: [together-offline-1-0]
+    paths: ['.github/workflows/together-publish.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: together
+          run-id: 52853290109
+          github-token: ${{ github.token }}
+      - name: Verify APK and publish separate release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          apk=Together-1.0.apk
+          test "$(stat -c %s "$apk")" -le 30000000
+          sdk=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$sdk/apksigner" verify --verbose "$apk"
+          unzip -tq "$apk"
+          gh release create together-offline-v1.0 "$apk" credits.txt --repo "$GITHUB_REPOSITORY" --target "7212ddb01619a03732276a706d473db612db522f" --latest=false --title "Together 1.0 · רגעים ביחד" --notes "גלריית זוגות לאנדרואיד 7 ומעלה. תמונות מ־Wikimedia Commons לצפייה ללא חיבור לאינטרנט. פרטי המקורות והרישיונות מופיעים בקובץ הקרדיטים ובאפליקציה."
+          gh release view together-offline-v1.0 --repo "$GITHUB_REPOSITORY" --json url,assets,isDraft
