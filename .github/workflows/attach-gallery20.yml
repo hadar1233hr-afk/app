@@ -1,0 +1,27 @@
+name: Attach Gallery20 to Ogen Offline
+on:
+  push:
+    branches: [publish-gallery20-82f330fa]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify, attach and compare published APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat gallery20/part0 gallery20/part1 > Gallery20.apk
+          echo '82f330faffa9c99880138ff27a50e44e8517d87eafc168a980db214a01e00135  Gallery20.apk' | sha256sum -c -
+          tag=ogen-offline-v1.0
+          gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fx OgenOffline.apk
+          gh release upload "$tag" Gallery20.apk
+          gh release download "$tag" -p Gallery20.apk -D verified
+          cmp Gallery20.apk verified/Gallery20.apk
+          gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fx OgenOffline.apk
