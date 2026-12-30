@@ -1,0 +1,27 @@
+name: Attach Beach100 to Ogen Offline
+on:
+  push:
+    branches: [publish-beach100-ce75ee5a]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and attach APK without replacing existing assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat beach100/part?? > Beach100.apk
+          echo 'ce75ee5a1fb67ff755b472147abc514900761d44b6e914af332c96e29209b575  Beach100.apk' | sha256sum -c -
+          tag=ogen-offline-v1.0
+          gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fx OgenOffline.apk
+          gh release upload "$tag" Beach100.apk
+          gh release download "$tag" -p Beach100.apk -D verified
+          cmp Beach100.apk verified/Beach100.apk
+          gh release view "$tag" --json assets --jq '.assets[].name'
