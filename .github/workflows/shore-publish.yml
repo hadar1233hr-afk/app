@@ -1,0 +1,31 @@
+name: Publish verified Shore gallery
+on:
+  push:
+    branches: [shore-offline-1-0]
+    paths: ['.github/workflows/shore-publish.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: shore
+          run-id: 52850643974
+          github-token: ${{ github.token }}
+      - name: Verify download and publish separate release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          apk=Shore-1.0.apk
+          test "$(stat -c %s "$apk")" -ge 94371840
+          test "$(stat -c %s "$apk")" -le 100000000
+          sdk=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$sdk/apksigner" verify --verbose "$apk"
+          unzip -tq "$apk"
+          sha256sum "$apk"
+          gh release create shore-offline-v1.0 "$apk" credits.txt --repo "$GITHUB_REPOSITORY" --target "db91c3c258bf8df535d7010c97c1ae3e07e0d512" --latest=false --title "Shore 1.0 · גלריית החוף" --notes "גלריית חופים לאנדרואיד 7 ומעלה. 83 תמונות מ־Wikimedia Commons לצפייה ללא חיבור לאינטרנט. לכל תמונה מצורפים פרטי היוצר, המקור והרישיון באפליקציה ובקובץ הקרדיטים."
+          gh release view shore-offline-v1.0 --repo "$GITHUB_REPOSITORY" --json url,assets,isDraft
