@@ -1,0 +1,22 @@
+name: Remove two gallery APKs from Ogen release
+on:
+  push:
+    branches: [remove-gallery-assets-503210791]
+permissions:
+  contents: write
+jobs:
+  remove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check exact assets and remove only these two IDs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          path=repos/hadar1233hr-afk/app/releases
+          gh api "$path/503210791" > before.json
+          jq -e '.tag_name=="ogen-offline-v1.0" and any(.assets[]; .id==972338304 and .name=="Beach100.apk") and any(.assets[]; .id==972309485 and .name=="Gallery20.apk") and any(.assets[]; .id==968330456 and .name=="OgenOffline.apk")' before.json
+          gh api --method DELETE "$path/assets/972338304"
+          gh api --method DELETE "$path/assets/972309485"
+          gh api "$path/503210791" | jq -e 'any(.assets[]; .id==968330456 and .name=="OgenOffline.apk") and all(.assets[]; .id!=972338304 and .id!=972309485)'
