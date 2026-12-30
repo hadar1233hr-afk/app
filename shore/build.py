@@ -25,7 +25,7 @@ def pool(strings):
 
 def manifest():
  attrs={'label':0x01010001,'icon':0x01010002,'name':0x01010003,'exported':0x01010010,'minSdkVersion':0x0101020c,'versionCode':0x0101021b,'versionName':0x0101021c,'targetSdkVersion':0x01010270,'allowBackup':0x01010280,'supportsRtl':0x010103af,'theme':0x01010000}
- names=sorted(attrs,key=attrs.get); strings=names+['android','http://schemas.android.com/apk/res/android','manifest','package','il.co.shore.gallery','1.0','uses-sdk','application','גלריית החוף','activity','il.co.shore.gallery.MainActivity','intent-filter','action','android.intent.action.MAIN','category','android.intent.category.LAUNCHER']
+ names=sorted(attrs,key=attrs.get); strings=names+['android','http://schemas.android.com/apk/res/android','manifest','package','il.co.together.gallery','1.0','uses-sdk','application','רגעים ביחד','activity','il.co.together.gallery.MainActivity','intent-filter','action','android.intent.action.MAIN','category','android.intent.category.LAUNCHER']
  idx={v:i for i,v in enumerate(strings)}; ns=idx[strings[len(names)+1]]
  def node(t,body):return chunk(t,U(1,NO),body)
  def start(name,aa):
@@ -36,10 +36,10 @@ def manifest():
  def end(name):return node(0x103,U(NO,idx[name]))
  body=pool(strings)+chunk(0x180,b'',U(*(attrs[n] for n in names)))
  body+=node(0x100,U(idx['android'],ns))
- body+=start('manifest',[('package',3,'il.co.shore.gallery',False),('versionCode',16,1),('versionName',3,'1.0')])
+ body+=start('manifest',[('package',3,'il.co.together.gallery',False),('versionCode',16,1),('versionName',3,'1.0')])
  body+=start('uses-sdk',[('minSdkVersion',16,24),('targetSdkVersion',16,28)])+end('uses-sdk')
- body+=start('application',[('label',3,'גלריית החוף'),('icon',1,0x7f010000),('allowBackup',18,0),('supportsRtl',18,1),('theme',1,0x01030006)])
- body+=start('activity',[('name',3,'il.co.shore.gallery.MainActivity'),('exported',18,1)])+start('intent-filter',[])
+ body+=start('application',[('label',3,'רגעים ביחד'),('icon',1,0x7f010000),('allowBackup',18,0),('supportsRtl',18,1),('theme',1,0x01030006)])
+ body+=start('activity',[('name',3,'il.co.together.gallery.MainActivity'),('exported',18,1)])+start('intent-filter',[])
  body+=start('action',[('name',3,'android.intent.action.MAIN')])+end('action')+start('category',[('name',3,'android.intent.category.LAUNCHER')])+end('category')
  body+=end('intent-filter')+end('activity')+end('application')+end('manifest')+node(0x101,U(idx['android'],ns))
  return chunk(3,b'',body)
@@ -51,19 +51,19 @@ def resources():
  config=U(64)+bytes(60); typehead=bytes([1,0])+H(0)+U(1,88)+config
  entry=H(8,2)+U(0)+H(8)+bytes([0,3])+U(0)
  typ=chunk(0x201,typehead,U(0)+entry)
- name='il.co.shore.gallery'.encode('utf-16le').ljust(256,b'\0')
+ name='il.co.together.gallery'.encode('utf-16le').ljust(256,b'\0')
  pkghead=U(0x7f)+name+U(288,1,288+len(types),1,0)
  pkg=chunk(0x200,pkghead,types+keys+spec+typ)
  return chunk(2,U(1),globalpool+pkg)
 
 def icon(path):
- im=Image.new('RGBA',(192,192),(0,0,0,0));d=ImageDraw.Draw(im);d.rounded_rectangle((4,4,188,188),radius=46,fill='#075660');d.ellipse((66,34,126,94),fill='#ffda89')
+ im=Image.new('RGBA',(192,192),(0,0,0,0));d=ImageDraw.Draw(im);d.rounded_rectangle((4,4,188,188),radius=46,fill='#8d4056');d.ellipse((66,34,126,94),fill='#ffda89')
  for y in (107,134):
   d.line([(27,y),(50,y-8),(95,y+4),(141,y-8),(165,y)],fill='#bcf7e9',width=10,joint='curve')
  im.save(path)
 
 def dex():
- A='Landroid/app/Activity;'; M='Lil/co/shore/gallery/MainActivity;'; B='Landroid/os/Bundle;'; W='Landroid/webkit/WebView;'; S='Landroid/webkit/WebSettings;'; C='Landroid/content/Context;'; V='Landroid/view/View;'; J='Ljava/lang/String;'; url='file:///android_asset/index.html'
+ A='Landroid/app/Activity;'; M='Lil/co/together/gallery/MainActivity;'; B='Landroid/os/Bundle;'; W='Landroid/webkit/WebView;'; S='Landroid/webkit/WebSettings;'; C='Landroid/content/Context;'; V='Landroid/view/View;'; J='Ljava/lang/String;'; url='file:///android_asset/index.html'
  # (owner, name, return type, parameter tuple)
  methods=[(A,'<init>','V',()),(A,'onCreate','V',(B,)),(A,'setContentView','V',(V,)),(M,'<init>','V',()),(M,'onCreate','V',(B,)),(W,'<init>','V',(C,)),(W,'getSettings',S,()),(W,'loadUrl','V',(J,)),(S,'setJavaScriptEnabled','V',('Z',)),(S,'setDomStorageEnabled','V',('Z',)),(S,'setAllowFileAccess','V',('Z',))]
  types=sorted({A,M,B,W,S,C,V,J,'V','Z'});protos=set((r,p) for _,_,r,p in methods)
@@ -98,15 +98,15 @@ def dex():
  out=bytearray(hdr+tables+data);out[12:32]=hashlib.sha1(out[32:]).digest();out[8:12]=U(zlib.adler32(out[12:])&0xffffffff);return out
 
 def main():
- out=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else P/'Shore-1.0.apk').resolve()
+ out=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else P/'Together-1.0.apk').resolve()
  with tempfile.TemporaryDirectory() as tmp:
   tmp=pathlib.Path(tmp);ico=tmp/'icon.png';icon(ico);unsigned=tmp/'unsigned.apk'
   with zipfile.ZipFile(unsigned,'w',zipfile.ZIP_DEFLATED) as z:
    z.writestr('AndroidManifest.xml',manifest());z.writestr('classes.dex',dex());z.writestr('resources.arsc',resources(),compress_type=zipfile.ZIP_STORED);z.write(ico,'res/drawable/ic_launcher.png')
    for f in sorted((P/'assets').iterdir()):z.write(f,'assets/'+f.name,compress_type=zipfile.ZIP_STORED)
   # Reuse the local signing key to allow subsequent in-place updates.
-  key=P/'shore-signing.p12';password=os.environ.get('SHORE_KEY_PASSWORD',os.urandom(20).hex())
-  if not key.exists():subprocess.run(['keytool','-genkeypair','-storetype','PKCS12','-keystore',str(key),'-storepass',password,'-alias','shore','-keyalg','RSA','-keysize','2048','-validity','10000','-dname','CN=Shore Personal'],check=True)
+  key=P/'together-signing.p12';password=os.environ.get('TOGETHER_KEY_PASSWORD',os.urandom(20).hex())
+  if not key.exists():subprocess.run(['keytool','-genkeypair','-storetype','PKCS12','-keystore',str(key),'-storepass',password,'-alias','together','-keyalg','RSA','-keysize','2048','-validity','10000','-dname','CN=Together Personal'],check=True)
   out.write_bytes(unsigned.read_bytes())
   from apk_sign import sign
   sign(out,key,password)
