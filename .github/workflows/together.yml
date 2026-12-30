@@ -1,0 +1,25 @@
+name: Together offline APK
+on:
+  push:
+    branches: [together-offline-1-0]
+    paths: ['.github/workflows/together.yml', 'shore/release.sh']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Assemble and verify
+        if: hashFiles('shore/release.sh') != ''
+        run: cd shore && bash release.sh
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('shore/Together-1.0.apk') != ''
+        with:
+          name: together
+          path: |
+            shore/Together-1.0.apk
+            shore/credits.txt
